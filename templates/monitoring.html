@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FloodGuard AI | Live Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .monitor-page {
+            padding: 40px 8%;
+            min-height: 80vh;
+        }
+
+        .monitor-header {
+            margin-bottom: 30px;
+        }
+
+        .monitor-header h1 {
+            font-size: 34px;
+            margin: 15px 0;
+        }
+
+        .monitor-header p {
+            color: #a8bdcc;
+        }
+
+        .status {
+            color: #24d69a;
+            margin-top: 15px;
+        }
+
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 30px 0;
+        }
+
+        .monitor-card,
+        .chart-card,
+        .history-card {
+            background: #102b40;
+            padding: 25px;
+            border: 1px solid #25445b;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .monitor-card p {
+            color: #a8bdcc;
+            margin: 12px 0;
+        }
+
+        .monitor-card h2 {
+            color: #29c7e8;
+            font-size: 28px;
+        }
+
+        .chart-card,
+        .history-card {
+            margin-top: 25px;
+        }
+
+        .chart-card h2,
+        .history-card h2 {
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            height: 320px;
+            position: relative;
+        }
+
+        .monitor-link {
+            color: #29c7e8;
+            text-decoration: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .alert-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .alert-table th,
+        .alert-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #294459;
+        }
+
+        .alert-table th {
+            color: #29c7e8;
+            background: #0c2234;
+        }
+
+        .alert-table td {
+            color: #d6e5ed;
+        }
+
+        /* RISK BADGES */
+
+        .risk-badge {
+            display: inline-block;
+            padding: 7px 15px;
+            border-radius: 7px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .risk-low-badge {
+            color: #ffffff !important;
+            background: #16a34a !important;
+            border: 1px solid #22c55e;
+        }
+
+        .risk-medium-badge {
+            color: #ffffff !important;
+            background: #d97706 !important;
+            border: 1px solid #fbbf24;
+        }
+
+        .risk-high-badge {
+            color: #ffffff !important;
+            background: #dc2626 !important;
+            border: 1px solid #ef4444;
+        }
+
+        /* CURRENT RISK CARD */
+
+        #risk {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+        }
+
+        #risk.risk-low-badge {
+            background: #16a34a !important;
+        }
+
+        #risk.risk-medium-badge {
+            background: #d97706 !important;
+        }
+
+        #risk.risk-high-badge {
+            background: #dc2626 !important;
+        }
+
+        .history-count {
+            color: #a8bdcc;
+            margin-bottom: 18px;
+        }
+
+        .source-info {
+            color: #f7c75b;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .monitor-note {
+            color: #a8bdcc;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .monitor-btn {
+            background: #00bcd4;
+            color: #071725;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .monitor-btn:hover {
+            background: #52e4f3;
+        }
+
+        @media(max-width: 900px) {
+            .monitor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .monitor-page {
+                padding: 25px 15px;
+            }
+
+            .monitor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .monitor-header h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">🌊 FloodGuard <span>AI</span></div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/monitoring">Monitoring</a>
+    </nav>
+
+    <a href="/dashboard" class="nav-btn">Dashboard ↗</a>
+
+</header>
+
+<main class="monitor-page">
+
+    <!-- HEADER -->
+
+    <section class="monitor-header">
+
+        <a href="/dashboard" class="monitor-link">
+            ← Back to Dashboard
+        </a>
+
+        <h1>Live Sensor Monitoring</h1>
+
+        <p>
+            Monitor environmental readings, water-level trends
+            and flood risk information.
+        </p>
+
+        <div class="status" id="status">
+            ● Connecting to backend...
+        </div>
+
+        <div class="source-info" id="source">
+            Data Source: Loading...
+        </div>
+
+        <button class="monitor-btn" onclick="generateVirtualReading()">
+            ↻ Generate New Reading
+        </button>
+
+    </section>
+
+    <!-- SENSOR CARDS -->
+
+    <section class="monitor-grid">
+
+        <div class="monitor-card">
+            <span>🌊</span>
+            <p>Water Level</p>
+            <h2 id="water">-- cm</h2>
+        </div>
+
+        <div class="monitor-card">
+            <span>🌧️</span>
+            <p>Rainfall</p>
+            <h2 id="rainfall">--</h2>
+        </div>
+
+        <div class="monitor-card">
+            <span>🌡️</span>
+            <p>Temperature</p>
+            <h2 id="temperature">-- °C</h2>
+        </div>
+
+        <div class="monitor-card">
+            <span>💧</span>
+            <p>Humidity</p>
+            <h2 id="humidity">-- %</h2>
+        </div>
+
+        <div class="monitor-card">
+            <span>⚠️</span>
+            <p>Flood Risk</p>
+            <h2 id="risk" class="risk-badge risk-low-badge">LOW</h2>
+        </div>
+
+        <div class="monitor-card">
+            <span>📊</span>
+            <p>Total Readings</p>
+            <h2 id="totalReadings">0</h2>
+        </div>
+
+        <div class="monitor-card">
+            <span>🚨</span>
+            <p>Total Alerts</p>
+            <h2 id="totalAlerts">0</h2>
+        </div>
+
+        <div class="monitor-card">
+            <span>📡</span>
+            <p>Data Source Status</p>
+            <h2 id="sensorStatus">--</h2>
+        </div>
+
+    </section>
+
+    <!-- WATER LEVEL GRAPH -->
+
+    <section class="chart-card">
+
+        <h2>📈 Water Level History</h2>
+
+        <div class="chart-container">
+            <canvas id="waterChart"></canvas>
+        </div>
+
+        <p id="recordInfo" class="history-count">
+            Loading historical readings...
+        </p>
+
+    </section>
+
+    <!-- ALERT HISTORY -->
+
+    <section class="history-card">
+
+        <h2>🚨 Flood Alert History</h2>
+
+        <p class="history-count" id="alertCount">
+            Loading alert records...
+        </p>
+
+        <div class="table-wrapper">
+
+            <table class="alert-table">
+
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Water Level</th>
+                        <th>Risk Level</th>
+                        <th>Alert Message</th>
+                    </tr>
+                </thead>
+
+                <tbody id="alertTableBody">
+
+                    <tr>
+                        <td colspan="4">Loading alerts...</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <p class="monitor-note">
+        Demo simulation only. Physical IoT sensors are not connected.
+        Risk levels are prototype calculations and not official flood warnings.
+    </p>
+
+</main>
+
+<script>
+
+// CHART INITIALIZATION
+
+const chartContext = document.getElementById("waterChart");
+
+const waterChart = new Chart(chartContext, {
+
+    type: "line",
+
+    data: {
+        labels: [],
+
+        datasets: [{
+            label: "Water Level (cm)",
+            data: [],
+            borderColor: "#29c7e8",
+            backgroundColor: "rgba(41,199,232,0.15)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: "#29c7e8"
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        scales: {
+
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    color: "#b4cbd8"
+                },
+                grid: {
+                    color: "#294459"
+                }
+            },
+
+            x: {
+                ticks: {
+                    color: "#b4cbd8"
+                },
+                grid: {
+                    color: "#294459"
+                }
+            }
+        },
+
+        plugins: {
+            legend: {
+                labels: {
+                    color: "#ffffff"
+                }
+            }
+        }
+    }
+
+});
+
+
+// UPDATE RISK DISPLAY
+
+function updateRiskDisplay(riskValue) {
+
+    const riskElement = document.getElementById("risk");
+
+    const risk = (riskValue || "LOW").toUpperCase();
+
+    riskElement.textContent = risk;
+
+    riskElement.className = "risk-badge";
+
+    if (risk === "HIGH") {
+
+        riskElement.classList.add("risk-high-badge");
+
+    }
+
+    else if (risk === "MEDIUM") {
+
+        riskElement.classList.add("risk-medium-badge");
+
+    }
+
+    else {
+
+        riskElement.classList.add("risk-low-badge");
+
+    }
+}
+
+
+// DISPLAY ALERT HISTORY
+
+function displayAlerts(alerts) {
+
+    const tableBody = document.getElementById("alertTableBody");
+
+    document.getElementById("alertCount").textContent =
+        "Total alerts recorded: " + alerts.length;
+
+    if (!alerts.length) {
+
+        tableBody.innerHTML =
+            '<tr><td colspan="4">No alerts recorded yet.</td></tr>';
+
+        return;
+    }
+
+    tableBody.innerHTML = "";
+
+    alerts.forEach(alert => {
+
+        const row = document.createElement("tr");
+
+        const dateCell = document.createElement("td");
+
+        dateCell.textContent = alert.timestamp
+            ? new Date(alert.timestamp).toLocaleString()
+            : "--";
+
+        const levelCell = document.createElement("td");
+
+        levelCell.textContent =
+            (alert.water_level ?? "--") + " cm";
+
+        const riskCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+
+        badge.classList.add("risk-badge");
+
+        const risk = (alert.risk || "LOW").toUpperCase();
+
+        if (risk === "HIGH") {
+            badge.classList.add("risk-high-badge");
+        }
+        else if (risk === "MEDIUM") {
+            badge.classList.add("risk-medium-badge");
+        }
+        else {
+            badge.classList.add("risk-low-badge");
+        }
+
+        badge.textContent = risk;
+
+        riskCell.appendChild(badge);
+
+        const messageCell = document.createElement("td");
+
+        messageCell.textContent = alert.message || "--";
+
+        row.appendChild(dateCell);
+        row.appendChild(levelCell);
+        row.appendChild(riskCell);
+        row.appendChild(messageCell);
+
+        tableBody.appendChild(row);
+
+    });
+
+}
+
+
+// LOAD MONITORING DATA
+
+async function loadMonitoring() {
+
+    try {
+
+        const [dataResponse, historyResponse, alertResponse] =
+            await Promise.all([
+
+                fetch("/api/data"),
+                fetch("/api/history"),
+                fetch("/api/alerts")
+
+            ]);
+
+        if (!dataResponse.ok ||
+            !historyResponse.ok ||
+            !alertResponse.ok) {
+
+            throw new Error("API request failed");
+
+        }
+
+        const data = await dataResponse.json();
+
+        const history = await historyResponse.json();
+
+        const alertData = await alertResponse.json();
+
+        // SUPPORT BOTH NESTED AND FLAT SENSOR DATA
+
+        const sensor = data.sensor_data || data;
+
+        // SENSOR CARDS
+
+        document.getElementById("water").textContent =
+            (sensor.water_level ?? "--") + " cm";
+
+        document.getElementById("rainfall").textContent =
+            sensor.rainfall ?? "--";
+
+        document.getElementById("temperature").textContent =
+            (sensor.temperature ?? "--") + " °C";
+
+        document.getElementById("humidity").textContent =
+            (sensor.humidity ?? "--") + " %";
+
+
+        // USE BACKEND RISK, NOT WATER LEVEL ALONE
+
+        updateRiskDisplay(data.risk || "LOW");
+
+
+        // CONNECTION STATUS
+
+        document.getElementById("status").textContent =
+            "● Backend Connected";
+
+        document.getElementById("source").textContent =
+            "Data Source: " + (sensor.source || "Demo");
+
+        document.getElementById("sensorStatus").textContent =
+            "VIRTUAL ONLINE";
+
+
+        // TOTAL COUNTS
+
+        const records = history.records || [];
+        const alerts = alertData.alerts || [];
+
+        document.getElementById("totalReadings").textContent =
+            history.total_records ?? records.length;
+
+        document.getElementById("totalAlerts").textContent =
+            alertData.total_alerts ?? alerts.length;
+
+
+        // WATER LEVEL GRAPH
+
+        const latestRecords = records.slice(-30);
+
+        waterChart.data.labels = latestRecords.map(item => {
+
+            return item.timestamp
+                ? new Date(item.timestamp).toLocaleTimeString()
+                : "--";
+
+        });
+
+        waterChart.data.datasets[0].data =
+            latestRecords.map(item => item.water_level);
+
+        waterChart.update();
+
+        document.getElementById("recordInfo").textContent =
+            "Showing latest " + latestRecords.length +
+            " readings | Total recorded: " +
+            (history.total_records ?? records.length);
+
+
+        // ALERT TABLE
+
+        displayAlerts(alerts);
+
+    }
+
+    catch (error) {
+
+        document.getElementById("status").textContent =
+            "● Unable to connect to backend";
+
+        document.getElementById("sensorStatus").textContent =
+            "OFFLINE";
+
+        console.error("Monitoring error:", error);
+
+    }
+
+}
+
+
+// GENERATE VIRTUAL SENSOR READING
+
+async function generateVirtualReading() {
+
+    try {
+
+        const response = await fetch("/api/simulate");
+
+        if (!response.ok) {
+            throw new Error("Virtual sensor API failed");
+        }
+
+        await response.json();
+
+        await loadMonitoring();
+
+    }
+
+    catch (error) {
+
+        document.getElementById("status").textContent =
+            "● Virtual sensor connection failed";
+
+        console.error("Simulation error:", error);
+
+    }
+
+}
+
+
+// START MONITORING
+
+window.addEventListener("load", function() {
+
+    generateVirtualReading();
+
+    // New virtual reading every 5 seconds
+
+    setInterval(generateVirtualReading, 5000);
+
+});
+
+</script>
+
+</body>
+</html>

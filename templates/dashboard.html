@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodGuard AI | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .dashboard-heading {
+            margin-bottom: 25px;
+        }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .sensor-card {
+            background: #10243a;
+            color: white;
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid #24445f;
+        }
+
+        .sensor-card h3 {
+            font-size: 15px;
+            color: #a9c7dc;
+            margin-bottom: 12px;
+        }
+
+        .sensor-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* FLOOD RISK COLORS */
+
+        #riskLevel {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        #riskLevel.risk-low {
+            color: white !important;
+            background: #16a34a !important;
+            border: 2px solid #22c55e;
+        }
+
+        #riskLevel.risk-medium {
+            color: white !important;
+            background: #d97706 !important;
+            border: 2px solid #fbbf24;
+        }
+
+        #riskLevel.risk-high {
+            color: white !important;
+            background: #dc2626 !important;
+            border: 2px solid #ef4444;
+        }
+
+        /* ALERT COLORS */
+
+        .alert-panel {
+            background: #10243a;
+            color: white;
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            border-left: 6px solid #16a34a;
+            transition: 0.3s;
+        }
+
+        .alert-panel.low {
+            background: #123526;
+            border-left-color: #22c55e;
+        }
+
+        .alert-panel.medium {
+            background: #3a2d13;
+            border-left-color: #f59e0b;
+        }
+
+        .alert-panel.high {
+            background: #421c24;
+            border-left-color: #ef4444;
+        }
+
+        .alert-panel h2 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .control-panel,
+        .notification-panel {
+            background: #10243a;
+            color: white;
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            border: 1px solid #24445f;
+        }
+
+        .control-panel input[type="range"] {
+            width: 100%;
+            margin: 18px 0;
+            cursor: pointer;
+        }
+
+        .dashboard-btn {
+            background: #00bcd4;
+            color: #071725;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+        }
+
+        .dashboard-btn:hover {
+            background: #52e4f3;
+        }
+
+        .status-text {
+            color: #b9d4e8;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            color: #9db6ca;
+            padding: 20px;
+        }
+
+        @media(max-width: 600px) {
+            .dashboard-container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">🌊 FloodGuard AI</div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/monitoring">Monitoring</a>
+    </nav>
+</header>
+
+<main class="dashboard-container">
+
+    <section class="dashboard-heading">
+        <h1>Flood Monitoring Dashboard</h1>
+        <p>Smart IoT Flood Monitoring & Early Warning System</p>
+
+        <p class="status-text" id="lastUpdated">
+            Waiting for sensor data...
+        </p>
+    </section>
+
+    <!-- SENSOR CARDS -->
+
+    <section class="sensor-grid">
+
+        <div class="sensor-card">
+            <h3>💧 Water Level</h3>
+            <div class="sensor-value">
+                <span id="waterLevel">--</span> cm
+            </div>
+        </div>
+
+        <div class="sensor-card">
+            <h3>🌧️ Rainfall</h3>
+            <div class="sensor-value" id="rainfall">--</div>
+        </div>
+
+        <div class="sensor-card">
+            <h3>🌡️ Temperature</h3>
+            <div class="sensor-value">
+                <span id="temperature">--</span> °C
+            </div>
+        </div>
+
+        <div class="sensor-card">
+            <h3>💦 Humidity</h3>
+            <div class="sensor-value">
+                <span id="humidity">--</span> %
+            </div>
+        </div>
+
+        <div class="sensor-card">
+            <h3>⚠️ Flood Risk</h3>
+            <div class="sensor-value risk-low" id="riskLevel">
+                LOW
+            </div>
+        </div>
+
+        <div class="sensor-card">
+            <h3>📡 Data Source</h3>
+            <div class="sensor-value" id="dataSource">
+                Demo
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FLOOD ALERT -->
+
+    <section class="alert-panel low" id="alertBox">
+
+        <h2 id="alertTitle">✅ LOW FLOOD RISK</h2>
+
+        <p id="alertMessage">
+            Waiting for sensor readings...
+        </p>
+
+    </section>
+
+    <!-- NOTIFICATIONS -->
+
+    <section class="notification-panel">
+
+        <h2>🔔 Browser Notifications</h2>
+
+        <p>
+            Enable browser notifications to receive an alert
+            when the demo system detects HIGH risk.
+        </p>
+
+        <button class="dashboard-btn"
+                onclick="enableNotifications()">
+            Enable Notifications
+        </button>
+
+        <p class="status-text" id="notificationStatus">
+            Notification status: Checking...
+        </p>
+
+    </section>
+
+    <!-- SENSOR SIMULATOR -->
+
+    <section class="control-panel">
+
+        <h2>🎛️ Water Level Simulator</h2>
+
+        <p>Change the sample water level to test the dashboard.</p>
+
+        <h3>
+            Water Level:
+            <span id="sliderValue">65</span> cm
+        </h3>
+
+        <input
+            type="range"
+            id="waterSlider"
+            min="0"
+            max="100"
+            value="65"
+            oninput="updateSliderValue()"
+        >
+
+        <br>
+
+        <button class="dashboard-btn"
+                onclick="updateManualLevel()">
+            Update Water Level
+        </button>
+
+        <button class="dashboard-btn"
+                onclick="toggleSimulation()"
+                id="pauseButton">
+            Pause Simulation
+        </button>
+
+        <button class="dashboard-btn"
+                onclick="simulateNow()">
+            Generate New Reading
+        </button>
+
+        <p class="status-text" id="simulationStatus">
+            Automatic simulation is running.
+        </p>
+
+    </section>
+
+    <!-- CSV DOWNLOAD -->
+
+    <section class="control-panel">
+
+        <h2>📁 Download Sensor Records</h2>
+
+        <p>Download recorded sample readings in CSV format.</p>
+
+        <a href="/api/export">
+            <button class="dashboard-btn">
+                Download CSV Report
+            </button>
+        </a>
+
+    </section>
+
+</main>
+
+<footer class="dashboard-footer">
+    <p>FloodGuard AI | Smart Flood Monitoring Prototype</p>
+    <p>Demo data only — not an operational emergency warning system.</p>
+</footer>
+
+<script>
+
+    let simulationInterval = null;
+    let simulationRunning = true;
+    let lastNotifiedRisk = null;
+
+    // NOTIFICATION STATUS
+
+    function updateNotificationStatus() {
+
+        const status = document.getElementById(
+            "notificationStatus"
+        );
+
+        if (!("Notification" in window)) {
+            status.textContent =
+                "Browser notifications are not supported.";
+            return;
+        }
+
+        if (Notification.permission === "granted") {
+            status.textContent = "Notification status: Enabled";
+        }
+        else if (Notification.permission === "denied") {
+            status.textContent =
+                "Notifications blocked. Allow them in browser settings.";
+        }
+        else {
+            status.textContent =
+                "Notification status: Not enabled yet.";
+        }
+    }
+
+    // ENABLE NOTIFICATIONS
+
+    async function enableNotifications() {
+
+        if (!("Notification" in window)) {
+            alert("Your browser does not support notifications.");
+            return;
+        }
+
+        const permission = await Notification.requestPermission();
+
+        updateNotificationStatus();
+
+        if (permission === "granted") {
+
+            alert("Browser notifications enabled successfully!");
+
+            new Notification("FloodGuard AI Test", {
+                body: "Test notification is working successfully!"
+            });
+
+        }
+        else {
+            alert("Notification permission was not granted.");
+        }
+    }
+
+    // SEND HIGH RISK NOTIFICATION
+
+    function sendFloodNotification(message) {
+
+        if (
+            "Notification" in window &&
+            Notification.permission === "granted"
+        ) {
+
+            new Notification("🚨 FloodGuard AI Alert", {
+                body: message,
+                tag: "floodguard-high-risk"
+            });
+
+        }
+    }
+
+    // DISPLAY FLOOD RISK
+
+    function showFloodAlert(data) {
+
+        const risk = (data.risk || "LOW").toUpperCase();
+
+        const alertBox = document.getElementById("alertBox");
+        const alertTitle = document.getElementById("alertTitle");
+        const alertMessage = document.getElementById("alertMessage");
+        const riskElement = document.getElementById("riskLevel");
+
+        riskElement.textContent = risk;
+
+        riskElement.className = "sensor-value";
+
+        alertBox.className = "alert-panel";
+
+        if (risk === "HIGH") {
+
+            riskElement.classList.add("risk-high");
+            alertBox.classList.add("high");
+
+            alertTitle.textContent = "🚨 HIGH FLOOD RISK";
+
+            alertMessage.textContent =
+                data.message || "High demo risk detected.";
+
+            if (lastNotifiedRisk !== "HIGH") {
+                sendFloodNotification(alertMessage.textContent);
+            }
+
+        }
+
+        else if (risk === "MEDIUM") {
+
+            riskElement.classList.add("risk-medium");
+            alertBox.classList.add("medium");
+
+            alertTitle.textContent = "⚠️ MEDIUM FLOOD RISK";
+
+            alertMessage.textContent =
+                data.message || "Medium demo risk detected.";
+
+        }
+
+        else {
+
+            riskElement.classList.add("risk-low");
+            alertBox.classList.add("low");
+
+            alertTitle.textContent = "✅ LOW FLOOD RISK";
+
+            alertMessage.textContent =
+                data.message || "Low demo risk detected.";
+
+        }
+
+        lastNotifiedRisk = risk;
+    }
+
+    // UPDATE DASHBOARD
+
+    function updateDashboard(data) {
+
+        const sensor = data.sensor_data || data;
+
+        document.getElementById("waterLevel").textContent =
+            sensor.water_level ?? "--";
+
+        document.getElementById("rainfall").textContent =
+            sensor.rainfall ?? "--";
+
+        document.getElementById("temperature").textContent =
+            sensor.temperature ?? "--";
+
+        document.getElementById("humidity").textContent =
+            sensor.humidity ?? "--";
+
+        document.getElementById("dataSource").textContent =
+            sensor.source || "Demo";
+
+        document.getElementById("lastUpdated").textContent =
+            "Last Updated: " + new Date().toLocaleTimeString();
+
+        const slider = document.getElementById("waterSlider");
+
+        slider.value = sensor.water_level ?? 65;
+
+        document.getElementById("sliderValue").textContent =
+            slider.value;
+
+        showFloodAlert(data);
+    }
+
+    // GENERATE SENSOR READING
+
+    async function simulateNow() {
+
+        try {
+
+            const response = await fetch("/api/simulate");
+
+            if (!response.ok) {
+                throw new Error("Could not fetch sensor data");
+            }
+
+            const data = await response.json();
+
+            updateDashboard(data);
+
+        }
+        catch (error) {
+
+            console.error("Simulation error:", error);
+
+            document.getElementById("simulationStatus").textContent =
+                "Unable to connect to backend. Check Flask server.";
+
+        }
+    }
+
+    // MANUAL WATER LEVEL UPDATE
+
+    async function updateManualLevel() {
+
+        const level = document.getElementById("waterSlider").value;
+
+        try {
+
+            const response = await fetch("/api/update/" + level);
+
+            if (!response.ok) {
+                throw new Error("Could not update water level");
+            }
+
+            const data = await response.json();
+
+            updateDashboard(data);
+
+            document.getElementById("simulationStatus").textContent =
+                "Manual water level updated successfully.";
+
+        }
+        catch (error) {
+
+            console.error("Manual update error:", error);
+
+            alert("Unable to update water level. Check Flask server.");
+
+        }
+    }
+
+    // SLIDER
+
+    function updateSliderValue() {
+
+        const value = document.getElementById("waterSlider").value;
+
+        document.getElementById("sliderValue").textContent = value;
+    }
+
+    // PAUSE / RESUME
+
+    function toggleSimulation() {
+
+        const button = document.getElementById("pauseButton");
+        const status = document.getElementById("simulationStatus");
+
+        if (simulationRunning) {
+
+            clearInterval(simulationInterval);
+
+            simulationRunning = false;
+
+            button.textContent = "Resume Simulation";
+
+            status.textContent = "Automatic simulation is paused.";
+
+        }
+        else {
+
+            startSimulation();
+
+            button.textContent = "Pause Simulation";
+
+            status.textContent = "Automatic simulation is running.";
+
+        }
+    }
+
+    // START AUTOMATIC SIMULATION
+
+    function startSimulation() {
+
+        clearInterval(simulationInterval);
+
+        simulationInterval = setInterval(simulateNow, 3000);
+
+        simulationRunning = true;
+    }
+
+    // INITIALIZE
+
+    window.addEventListener("load", function() {
+
+        updateNotificationStatus();
+
+        simulateNow();
+
+        startSimulation();
+
+    });
+
+    // CLEANUP
+
+    window.addEventListener("beforeunload", function() {
+
+        clearInterval(simulationInterval);
+
+    });
+
+</script>
+
+</body>
+</html>

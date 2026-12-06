@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FloodGuard AI | Smart Flood Monitoring</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        html { scroll-behavior: smooth; }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: rgba(22,184,216,0.12);
+            filter: blur(80px);
+            border-radius: 50%;
+            top: 10%;
+            right: 5%;
+            pointer-events: none;
+        }
+
+        .hero-content, .hero-visual {
+            position: relative;
+            z-index: 1;
+        }
+
+        .water-card {
+            backdrop-filter: blur(12px);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+        }
+
+        .live {
+            color: #24d69a;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            background: #24d69a;
+            border-radius: 50%;
+            margin-right: 7px;
+        }
+
+        .quick-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 35px 15px;
+            background: #0b2032;
+        }
+
+        .quick-links a {
+            padding: 13px 25px;
+            border: 1px solid #16b8d8;
+            border-radius: 8px;
+            color: #29c7e8;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .quick-links a:hover {
+            background: #16b8d8;
+            color: #061a2b;
+            transform: translateY(-3px);
+        }
+
+        .feature-card, .step {
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover, .step:hover {
+            transform: translateY(-6px);
+        }
+
+        footer {
+            text-align: center;
+        }
+
+        @media(max-width: 700px) {
+            .hero {
+                padding-top: 35px;
+                padding-bottom: 35px;
+            }
+
+            .hero-content h1 {
+                font-size: 38px;
+            }
+
+            .navbar nav {
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">🌊 FloodGuard <span>AI</span></div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <a href="/dashboard" class="nav-btn">Dashboard ↗</a>
+
+</header>
+
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="tag">SMART FLOOD MONITORING SYSTEM</span>
+
+        <h1>
+            Stay Ahead of<br>
+            <span>Every Flood.</span>
+        </h1>
+
+        <p>
+            Monitor water levels, analyze environmental conditions
+            and understand potential flood risks with FloodGuard AI.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a href="/dashboard" class="primary-btn">
+                Explore Dashboard →
+            </a>
+
+            <a href="#how-it-works" class="secondary-btn">
+                How It Works
+            </a>
+
+        </div>
+
+        <div class="hero-note">
+            <span class="dot"></span>
+            Smart Monitoring · Risk Awareness · Early Alerts
+        </div>
+
+    </div>
+
+
+    <!-- SYSTEM STATUS CARD -->
+
+    <div class="hero-visual">
+
+        <div class="water-card">
+
+            <div class="card-top">
+                <span>🌊 WATER MONITORING</span>
+                <span class="live">● DEMO</span>
+            </div>
+
+            <div class="water-icon">🌧️</div>
+
+            <h2>Flood Risk Monitoring</h2>
+
+            <p>Virtual environmental monitoring system</p>
+
+            <div class="water-line">
+                <span>System Status</span>
+                <strong><span class="status-dot"></span>Online</strong>
+            </div>
+
+            <div class="water-line">
+                <span>Data Source</span>
+                <strong>Virtual Simulator</strong>
+            </div>
+
+            <div class="water-line">
+                <span>Physical Sensors</span>
+                <strong>Not Connected</strong>
+            </div>
+
+            <div class="water-line">
+                <span>Risk Analysis</span>
+                <strong>Rule-Based</strong>
+            </div>
+
+        </div>
+
+        <div class="floating-icon">
+            ⚡ Early Warning System
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- QUICK ACCESS -->
+
+<section class="quick-links">
+
+    <a href="/dashboard">📊 Open Dashboard</a>
+
+    <a href="/monitoring">📈 View Monitoring</a>
+
+    <a href="/api/export">📥 Download Sensor Data</a>
+
+</section>
+
+
+<!-- STATS -->
+
+<section class="stats">
+
+    <div>
+        <h2>01</h2>
+        <p>Water Level Monitoring</p>
+    </div>
+
+    <div>
+        <h2>02</h2>
+        <p>Rainfall Analysis</p>
+    </div>
+
+    <div>
+        <h2>03</h2>
+        <p>Flood Risk Detection</p>
+    </div>
+
+    <div>
+        <h2>04</h2>
+        <p>Warning Alerts</p>
+    </div>
+
+</section>
+
+
+<!-- FEATURES -->
+
+<section class="features" id="features">
+
+    <div class="section-heading">
+
+        <span>OUR CAPABILITIES</span>
+
+        <h2>Smarter Monitoring. Safer Tomorrow.</h2>
+
+        <p>
+            Tools designed to help monitor flood conditions
+            and understand potential risks.
+        </p>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Live Dashboard</h3>
+            <p>View changing virtual sensor readings through a central dashboard.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🌧️</div>
+            <h3>Rainfall Analysis</h3>
+            <p>Track simulated rainfall conditions and environmental indicators.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3>Risk Analysis</h3>
+            <p>Evaluate water-level readings using a rule-based risk model.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h3>Warning Alerts</h3>
+            <p>Display warning levels when water readings cross defined thresholds.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- HOW IT WORKS -->
+
+<section class="how" id="how-it-works">
+
+    <div class="section-heading">
+
+        <span>HOW IT WORKS</span>
+
+        <h2>From Data to Awareness</h2>
+
+    </div>
+
+
+    <div class="steps">
+
+        <div class="step">
+            <span>01</span>
+            <h3>Collect Data</h3>
+            <p>Generate sample water-level and environmental readings.</p>
+        </div>
+
+        <div class="step">
+            <span>02</span>
+            <h3>Analyze Conditions</h3>
+            <p>Evaluate readings using predefined risk thresholds.</p>
+        </div>
+
+        <div class="step">
+            <span>03</span>
+            <h3>Show Warnings</h3>
+            <p>Display risk information and alerts on the dashboard.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT -->
+
+<footer id="about">
+
+    <div class="logo">🌊 FloodGuard <span>AI</span></div>
+
+    <p>Smart IoT Flood Monitoring & Early Warning System</p>
+
+    <p>
+        Academic Project Prototype | Virtual Sensor Simulation
+    </p>
+
+    <p class="copyright">
+        © 2026 FloodGuard AI. All Rights Reserved.
+    </p>
+
+</footer>
+
+
+</body>
+</html>
