@@ -46,8 +46,6 @@
             font-weight: bold;
         }
 
-        /* FLOOD RISK COLORS */
-
         #riskLevel {
             display: inline-block;
             padding: 8px 16px;
@@ -73,8 +71,6 @@
             background: #dc2626 !important;
             border: 2px solid #ef4444;
         }
-
-        /* ALERT COLORS */
 
         .alert-panel {
             background: #10243a;
@@ -107,7 +103,8 @@
         }
 
         .control-panel,
-        .notification-panel {
+        .notification-panel,
+        .weather-panel {
             background: #10243a;
             color: white;
             padding: 22px;
@@ -116,10 +113,55 @@
             border: 1px solid #24445f;
         }
 
-        .control-panel input[type="range"] {
-            width: 100%;
+        .weather-panel h2 {
+            margin-bottom: 10px;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .weather-card {
+            background: #18334d;
+            border: 1px solid #31536f;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .weather-card h3 {
+            color: #a9c7dc;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .weather-value {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .location-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
             margin: 18px 0;
-            cursor: pointer;
+        }
+
+        .location-controls input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #42617a;
+            border-radius: 7px;
+            background: #18334d;
+            color: white;
+            font-size: 15px;
+        }
+
+        .location-controls input::placeholder {
+            color: #a9c7dc;
         }
 
         .dashboard-btn {
@@ -143,6 +185,12 @@
             font-size: 14px;
         }
 
+        .weather-source {
+            color: #7dd3fc;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
         .dashboard-footer {
             text-align: center;
             color: #9db6ca;
@@ -152,6 +200,15 @@
         @media(max-width: 600px) {
             .dashboard-container {
                 padding: 12px;
+            }
+
+            .location-controls {
+                flex-direction: column;
+            }
+
+            .location-controls input {
+                width: 100%;
+                box-sizing: border-box;
             }
         }
     </style>
@@ -180,7 +237,94 @@
         </p>
     </section>
 
-    <!-- SENSOR CARDS -->
+
+    <!-- LIVE WEATHER SECTION -->
+
+    <section class="weather-panel">
+
+        <h2>🌍 Live Weather Monitoring</h2>
+
+        <p class="status-text">
+            Get weather information for your selected Indian city.
+        </p>
+
+        <div class="location-controls">
+
+            <input
+                type="text"
+                id="cityInput"
+                placeholder="Enter city name (e.g. Patna)"
+                value="Patna"
+                maxlength="80"
+            >
+
+            <button class="dashboard-btn"
+                    onclick="loadWeather()">
+                Search Location
+            </button>
+
+            <button class="dashboard-btn"
+                    onclick="loadWeather()">
+                Refresh Weather
+            </button>
+
+        </div>
+
+        <h3 id="weatherLocation">Loading location...</h3>
+
+        <div class="weather-grid">
+
+            <div class="weather-card">
+                <h3>🌡️ Temperature</h3>
+                <div class="weather-value">
+                    <span id="temperature">--</span> °C
+                </div>
+            </div>
+
+            <div class="weather-card">
+                <h3>💦 Humidity</h3>
+                <div class="weather-value">
+                    <span id="humidity">--</span> %
+                </div>
+            </div>
+
+            <div class="weather-card">
+                <h3>🌧️ Current Rainfall</h3>
+                <div class="weather-value">
+                    <span id="rainfall">--</span> mm
+                </div>
+            </div>
+
+            <div class="weather-card">
+                <h3>💨 Wind Speed</h3>
+                <div class="weather-value">
+                    <span id="windSpeed">--</span> km/h
+                </div>
+            </div>
+
+        </div>
+
+        <p class="weather-source" id="weatherSource">
+            Weather source: Waiting for API...
+        </p>
+
+        <p class="status-text" id="weatherUpdated">
+            Weather observation time: --
+        </p>
+
+        <p class="status-text" id="weatherStatus">
+            Connecting to weather API...
+        </p>
+
+        <p class="status-text">
+            Weather data is model-based and does not represent
+            physical sensor measurements or confirmed flood conditions.
+        </p>
+
+    </section>
+
+
+    <!-- FLOOD SENSOR CARDS -->
 
     <section class="sensor-grid">
 
@@ -192,33 +336,14 @@
         </div>
 
         <div class="sensor-card">
-            <h3>🌧️ Rainfall</h3>
-            <div class="sensor-value" id="rainfall">--</div>
-        </div>
-
-        <div class="sensor-card">
-            <h3>🌡️ Temperature</h3>
-            <div class="sensor-value">
-                <span id="temperature">--</span> °C
-            </div>
-        </div>
-
-        <div class="sensor-card">
-            <h3>💦 Humidity</h3>
-            <div class="sensor-value">
-                <span id="humidity">--</span> %
-            </div>
-        </div>
-
-        <div class="sensor-card">
             <h3>⚠️ Flood Risk</h3>
-            <div class="sensor-value risk-low" id="riskLevel">
-                LOW
+            <div class="sensor-value" id="riskLevel">
+                --
             </div>
         </div>
 
         <div class="sensor-card">
-            <h3>📡 Data Source</h3>
+            <h3>📡 Water Data Source</h3>
             <div class="sensor-value" id="dataSource">
                 Demo
             </div>
@@ -226,17 +351,19 @@
 
     </section>
 
+
     <!-- FLOOD ALERT -->
 
     <section class="alert-panel low" id="alertBox">
 
-        <h2 id="alertTitle">✅ LOW FLOOD RISK</h2>
+        <h2 id="alertTitle">Flood Risk Monitoring</h2>
 
         <p id="alertMessage">
             Waiting for sensor readings...
         </p>
 
     </section>
+
 
     <!-- NOTIFICATIONS -->
 
@@ -245,8 +372,8 @@
         <h2>🔔 Browser Notifications</h2>
 
         <p>
-            Enable browser notifications to receive an alert
-            when the demo system detects HIGH risk.
+            Enable browser notifications to receive alerts
+            when the demo water-level system detects HIGH risk.
         </p>
 
         <button class="dashboard-btn"
@@ -260,13 +387,16 @@
 
     </section>
 
-    <!-- SENSOR SIMULATOR -->
+
+    <!-- WATER LEVEL SIMULATOR -->
 
     <section class="control-panel">
 
         <h2>🎛️ Water Level Simulator</h2>
 
-        <p>Change the sample water level to test the dashboard.</p>
+        <p>
+            Change the sample water level to test the dashboard.
+        </p>
 
         <h3>
             Water Level:
@@ -306,13 +436,16 @@
 
     </section>
 
+
     <!-- CSV DOWNLOAD -->
 
     <section class="control-panel">
 
         <h2>📁 Download Sensor Records</h2>
 
-        <p>Download recorded sample readings in CSV format.</p>
+        <p>
+            Download recorded sample readings in CSV format.
+        </p>
 
         <a href="/api/export">
             <button class="dashboard-btn">
@@ -324,18 +457,26 @@
 
 </main>
 
+
 <footer class="dashboard-footer">
     <p>FloodGuard AI | Smart Flood Monitoring Prototype</p>
-    <p>Demo data only — not an operational emergency warning system.</p>
+    <p>Weather data is model-based. Water-level data is simulated.
+       Not an operational emergency warning system.</p>
 </footer>
+
 
 <script>
 
     let simulationInterval = null;
+    let weatherInterval = null;
     let simulationRunning = true;
     let lastNotifiedRisk = null;
+    let weatherRequestId = 0;
 
+
+    // -------------------------------
     // NOTIFICATION STATUS
+    // -------------------------------
 
     function updateNotificationStatus() {
 
@@ -344,34 +485,48 @@
         );
 
         if (!("Notification" in window)) {
+
             status.textContent =
                 "Browser notifications are not supported.";
+
             return;
         }
 
         if (Notification.permission === "granted") {
-            status.textContent = "Notification status: Enabled";
+
+            status.textContent =
+                "Notification status: Enabled";
+
         }
         else if (Notification.permission === "denied") {
+
             status.textContent =
                 "Notifications blocked. Allow them in browser settings.";
+
         }
         else {
+
             status.textContent =
                 "Notification status: Not enabled yet.";
+
         }
     }
 
+
+    // -------------------------------
     // ENABLE NOTIFICATIONS
+    // -------------------------------
 
     async function enableNotifications() {
 
         if (!("Notification" in window)) {
+
             alert("Your browser does not support notifications.");
             return;
         }
 
-        const permission = await Notification.requestPermission();
+        const permission =
+            await Notification.requestPermission();
 
         updateNotificationStatus();
 
@@ -385,11 +540,16 @@
 
         }
         else {
+
             alert("Notification permission was not granted.");
+
         }
     }
 
-    // SEND HIGH RISK NOTIFICATION
+
+    // -------------------------------
+    // SEND FLOOD NOTIFICATION
+    // -------------------------------
 
     function sendFloodNotification(message) {
 
@@ -398,7 +558,7 @@
             Notification.permission === "granted"
         ) {
 
-            new Notification("🚨 FloodGuard AI Alert", {
+            new Notification("FloodGuard AI Alert", {
                 body: message,
                 tag: "floodguard-high-risk"
             });
@@ -406,16 +566,28 @@
         }
     }
 
-    // DISPLAY FLOOD RISK
+
+    // -------------------------------
+    // FLOOD RISK DISPLAY
+    // -------------------------------
 
     function showFloodAlert(data) {
 
-        const risk = (data.risk || "LOW").toUpperCase();
+        const risk =
+            (data.risk || "LOW").toUpperCase();
 
-        const alertBox = document.getElementById("alertBox");
-        const alertTitle = document.getElementById("alertTitle");
-        const alertMessage = document.getElementById("alertMessage");
-        const riskElement = document.getElementById("riskLevel");
+        const alertBox =
+            document.getElementById("alertBox");
+
+        const alertTitle =
+            document.getElementById("alertTitle");
+
+        const alertMessage =
+            document.getElementById("alertMessage");
+
+        const riskElement =
+            document.getElementById("riskLevel");
+
 
         riskElement.textContent = risk;
 
@@ -423,18 +595,25 @@
 
         alertBox.className = "alert-panel";
 
+
         if (risk === "HIGH") {
 
             riskElement.classList.add("risk-high");
+
             alertBox.classList.add("high");
 
-            alertTitle.textContent = "🚨 HIGH FLOOD RISK";
+            alertTitle.textContent =
+                "🚨 HIGH DEMO FLOOD RISK";
 
             alertMessage.textContent =
                 data.message || "High demo risk detected.";
 
             if (lastNotifiedRisk !== "HIGH") {
-                sendFloodNotification(alertMessage.textContent);
+
+                sendFloodNotification(
+                    alertMessage.textContent
+                );
+
             }
 
         }
@@ -442,9 +621,11 @@
         else if (risk === "MEDIUM") {
 
             riskElement.classList.add("risk-medium");
+
             alertBox.classList.add("medium");
 
-            alertTitle.textContent = "⚠️ MEDIUM FLOOD RISK";
+            alertTitle.textContent =
+                "⚠️ MEDIUM DEMO FLOOD RISK";
 
             alertMessage.textContent =
                 data.message || "Medium demo risk detected.";
@@ -454,9 +635,11 @@
         else {
 
             riskElement.classList.add("risk-low");
+
             alertBox.classList.add("low");
 
-            alertTitle.textContent = "✅ LOW FLOOD RISK";
+            alertTitle.textContent =
+                "✅ LOW DEMO FLOOD RISK";
 
             alertMessage.textContent =
                 data.message || "Low demo risk detected.";
@@ -464,9 +647,13 @@
         }
 
         lastNotifiedRisk = risk;
+
     }
 
-    // UPDATE DASHBOARD
+
+    // -------------------------------
+    // FLOOD DASHBOARD UPDATE
+    // -------------------------------
 
     function updateDashboard(data) {
 
@@ -475,46 +662,180 @@
         document.getElementById("waterLevel").textContent =
             sensor.water_level ?? "--";
 
-        document.getElementById("rainfall").textContent =
-            sensor.rainfall ?? "--";
-
-        document.getElementById("temperature").textContent =
-            sensor.temperature ?? "--";
-
-        document.getElementById("humidity").textContent =
-            sensor.humidity ?? "--";
-
         document.getElementById("dataSource").textContent =
             sensor.source || "Demo";
 
         document.getElementById("lastUpdated").textContent =
-            "Last Updated: " + new Date().toLocaleTimeString();
+            "Last Updated: " +
+            new Date().toLocaleTimeString();
 
-        const slider = document.getElementById("waterSlider");
+        const slider =
+            document.getElementById("waterSlider");
 
-        slider.value = sensor.water_level ?? 65;
+        slider.value =
+            sensor.water_level ?? 65;
 
         document.getElementById("sliderValue").textContent =
             slider.value;
 
         showFloodAlert(data);
+
     }
 
-    // GENERATE SENSOR READING
+
+    // -------------------------------
+    // LIVE WEATHER API
+    // -------------------------------
+
+    async function loadWeather() {
+
+        const cityInput =
+            document.getElementById("cityInput");
+
+        const city = cityInput.value.trim();
+
+        const status =
+            document.getElementById("weatherStatus");
+
+        if (!city) {
+
+            status.textContent =
+                "Please enter a city name.";
+
+            return;
+        }
+
+        const currentRequest = ++weatherRequestId;
+
+        status.textContent =
+            "Fetching weather data for " + city + "...";
+
+        try {
+
+            const response = await fetch(
+                "/api/weather?city=" +
+                encodeURIComponent(city)
+            );
+
+            const data = await response.json();
+
+            if (currentRequest !== weatherRequestId) {
+                return;
+            }
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.error || "Weather data unavailable."
+                );
+
+            }
+
+            const weather = data.weather;
+            const location = data.location;
+
+            document.getElementById("temperature").textContent =
+                weather.temperature ?? "--";
+
+            document.getElementById("humidity").textContent =
+                weather.humidity ?? "--";
+
+            document.getElementById("rainfall").textContent =
+                weather.rainfall ?? "--";
+
+            document.getElementById("windSpeed").textContent =
+                weather.wind_speed ?? "--";
+
+
+            document.getElementById("weatherLocation").textContent =
+                "📍 " +
+                location.city +
+                ", " +
+                (location.state || location.country);
+
+
+            document.getElementById("weatherSource").textContent =
+                "Source: " + data.source;
+
+
+            document.getElementById("weatherUpdated").textContent =
+                "Weather observation time: " +
+                (weather.observation_time || "--");
+
+
+            status.textContent =
+                "Live weather data retrieved successfully.";
+
+
+        }
+        catch (error) {
+
+            console.error("Weather API error:", error);
+
+            if (currentRequest !== weatherRequestId) {
+                return;
+            }
+
+            status.textContent =
+                "Weather unavailable: " + error.message;
+
+            document.getElementById("temperature").textContent = "--";
+            document.getElementById("humidity").textContent = "--";
+            document.getElementById("rainfall").textContent = "--";
+            document.getElementById("windSpeed").textContent = "--";
+
+            document.getElementById("weatherSource").textContent =
+                "Weather source: Unavailable";
+
+            document.getElementById("weatherUpdated").textContent =
+                "No current weather reading available.";
+
+        }
+
+    }
+
+
+    // -------------------------------
+    // ENTER KEY LOCATION SEARCH
+    // -------------------------------
+
+    document.getElementById("cityInput").addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+                loadWeather();
+            }
+
+        }
+    );
+
+
+    // -------------------------------
+    // VIRTUAL SENSOR SIMULATION
+    // -------------------------------
 
     async function simulateNow() {
 
         try {
 
-            const response = await fetch("/api/simulate");
+            const response =
+                await fetch("/api/simulate");
 
             if (!response.ok) {
-                throw new Error("Could not fetch sensor data");
+
+                throw new Error(
+                    "Could not fetch sensor data"
+                );
+
             }
 
             const data = await response.json();
 
             updateDashboard(data);
+
+            document.getElementById("simulationStatus").textContent =
+                "Virtual IoT simulation is working.";
 
         }
         catch (error) {
@@ -525,20 +846,30 @@
                 "Unable to connect to backend. Check Flask server.";
 
         }
+
     }
 
+
+    // -------------------------------
     // MANUAL WATER LEVEL UPDATE
+    // -------------------------------
 
     async function updateManualLevel() {
 
-        const level = document.getElementById("waterSlider").value;
+        const level =
+            document.getElementById("waterSlider").value;
 
         try {
 
-            const response = await fetch("/api/update/" + level);
+            const response =
+                await fetch("/api/update/" + level);
 
             if (!response.ok) {
-                throw new Error("Could not update water level");
+
+                throw new Error(
+                    "Could not update water level"
+                );
+
             }
 
             const data = await response.json();
@@ -553,26 +884,42 @@
 
             console.error("Manual update error:", error);
 
-            alert("Unable to update water level. Check Flask server.");
+            alert(
+                "Unable to update water level. Check Flask server."
+            );
 
         }
+
     }
 
-    // SLIDER
+
+    // -------------------------------
+    // SLIDER UPDATE
+    // -------------------------------
 
     function updateSliderValue() {
 
-        const value = document.getElementById("waterSlider").value;
+        const value =
+            document.getElementById("waterSlider").value;
 
-        document.getElementById("sliderValue").textContent = value;
+        document.getElementById("sliderValue").textContent =
+            value;
+
     }
 
-    // PAUSE / RESUME
+
+    // -------------------------------
+    // PAUSE / RESUME SIMULATION
+    // -------------------------------
 
     function toggleSimulation() {
 
-        const button = document.getElementById("pauseButton");
-        const status = document.getElementById("simulationStatus");
+        const button =
+            document.getElementById("pauseButton");
+
+        const status =
+            document.getElementById("simulationStatus");
+
 
         if (simulationRunning) {
 
@@ -580,50 +927,78 @@
 
             simulationRunning = false;
 
-            button.textContent = "Resume Simulation";
+            button.textContent =
+                "Resume Simulation";
 
-            status.textContent = "Automatic simulation is paused.";
+            status.textContent =
+                "Automatic simulation is paused.";
 
         }
+
         else {
 
             startSimulation();
 
-            button.textContent = "Pause Simulation";
+            button.textContent =
+                "Pause Simulation";
 
-            status.textContent = "Automatic simulation is running.";
+            status.textContent =
+                "Automatic simulation is running.";
 
         }
+
     }
 
-    // START AUTOMATIC SIMULATION
+
+    // -------------------------------
+    // START SIMULATION
+    // -------------------------------
 
     function startSimulation() {
 
         clearInterval(simulationInterval);
 
-        simulationInterval = setInterval(simulateNow, 3000);
+        simulationInterval =
+            setInterval(simulateNow, 3000);
 
         simulationRunning = true;
+
     }
 
-    // INITIALIZE
+
+    // -------------------------------
+    // INITIALIZE DASHBOARD
+    // -------------------------------
 
     window.addEventListener("load", function() {
 
         updateNotificationStatus();
 
-        simulateNow();
+        // Start virtual water-level monitoring
+       // Automatic simulation disabled.
+// Generate New Reading button works manually.
 
-        startSimulation();
+        // Fetch actual weather for default Patna location
+        loadWeather();
+
+        // Refresh weather every 10 minutes
+        weatherInterval = setInterval(
+            loadWeather,
+            10 * 60 * 1000
+        );
 
     });
 
+
+    // -------------------------------
     // CLEANUP
+    // -------------------------------
 
     window.addEventListener("beforeunload", function() {
 
         clearInterval(simulationInterval);
+
+        clearInterval(weatherInterval);
 
     });
 

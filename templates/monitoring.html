@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FloodGuard AI | Live Monitoring</title>
+    <title>FloodGuard AI | Monitoring</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -13,104 +13,47 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        .monitor-page {
-            padding: 40px 8%;
-            min-height: 80vh;
-        }
-
-        .monitor-header {
-            margin-bottom: 30px;
-        }
-
-        .monitor-header h1 {
-            font-size: 34px;
-            margin: 15px 0;
-        }
-
-        .monitor-header p {
-            color: #a8bdcc;
-        }
-
-        .status {
-            color: #24d69a;
-            margin-top: 15px;
-        }
-
+        .monitor-page { padding: 40px 8%; min-height: 80vh; }
+        .monitor-header { margin-bottom: 30px; }
+        .monitor-header h1 { font-size: 34px; margin: 15px 0; }
+        .monitor-header p { color: #a8bdcc; }
+        .status { color: #24d69a; margin-top: 15px; }
         .monitor-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 18px;
             margin: 30px 0;
         }
-
-        .monitor-card,
-        .chart-card,
-        .history-card {
+        .monitor-card, .chart-card, .history-card, .telemetry-card,
+        .quality-card {
             background: #102b40;
             padding: 25px;
             border: 1px solid #25445b;
             border-radius: 12px;
             color: white;
         }
-
-        .monitor-card p {
-            color: #a8bdcc;
-            margin: 12px 0;
-        }
-
-        .monitor-card h2 {
-            color: #29c7e8;
-            font-size: 28px;
-        }
-
-        .chart-card,
-        .history-card {
+        .monitor-card p { color: #a8bdcc; margin: 12px 0; }
+        .monitor-card h2 { color: #29c7e8; font-size: 28px; }
+        .chart-card, .history-card, .telemetry-card, .quality-card {
             margin-top: 25px;
         }
-
-        .chart-card h2,
-        .history-card h2 {
-            margin-bottom: 20px;
-        }
-
-        .chart-container {
-            height: 320px;
-            position: relative;
-        }
-
-        .monitor-link {
-            color: #29c7e8;
-            text-decoration: none;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
+        .chart-card h2, .history-card h2, .telemetry-card h2,
+        .quality-card h2 { margin-bottom: 20px; }
+        .chart-container { height: 320px; position: relative; }
+        .monitor-link { color: #29c7e8; text-decoration: none; }
+        .table-wrapper { overflow-x: auto; }
         .alert-table {
             width: 100%;
             border-collapse: collapse;
             min-width: 600px;
         }
-
-        .alert-table th,
-        .alert-table td {
+        .alert-table th, .alert-table td {
             padding: 15px;
             text-align: left;
             border-bottom: 1px solid #294459;
         }
-
-        .alert-table th {
-            color: #29c7e8;
-            background: #0c2234;
-        }
-
-        .alert-table td {
-            color: #d6e5ed;
-        }
-
-        /* RISK BADGES */
-
+        .alert-table th { color: #29c7e8; background: #0c2234; }
+        .alert-table td { color: #d6e5ed; }
         .risk-badge {
             display: inline-block;
             padding: 7px 15px;
@@ -118,27 +61,21 @@
             font-weight: 800;
             font-size: 13px;
         }
-
         .risk-low-badge {
-            color: #ffffff !important;
+            color: white !important;
             background: #16a34a !important;
             border: 1px solid #22c55e;
         }
-
         .risk-medium-badge {
-            color: #ffffff !important;
+            color: white !important;
             background: #d97706 !important;
             border: 1px solid #fbbf24;
         }
-
         .risk-high-badge {
-            color: #ffffff !important;
+            color: white !important;
             background: #dc2626 !important;
             border: 1px solid #ef4444;
         }
-
-        /* CURRENT RISK CARD */
-
         #risk {
             display: inline-block;
             padding: 8px 16px;
@@ -147,35 +84,13 @@
             font-weight: 800;
             color: white;
         }
+        #risk.risk-low-badge { background: #16a34a !important; }
+        #risk.risk-medium-badge { background: #d97706 !important; }
+        #risk.risk-high-badge { background: #dc2626 !important; }
 
-        #risk.risk-low-badge {
-            background: #16a34a !important;
-        }
-
-        #risk.risk-medium-badge {
-            background: #d97706 !important;
-        }
-
-        #risk.risk-high-badge {
-            background: #dc2626 !important;
-        }
-
-        .history-count {
-            color: #a8bdcc;
-            margin-bottom: 18px;
-        }
-
-        .source-info {
-            color: #f7c75b;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-
-        .monitor-note {
-            color: #a8bdcc;
-            margin-top: 20px;
-            font-size: 13px;
-        }
+        .history-count { color: #a8bdcc; margin-bottom: 18px; }
+        .source-info { color: #f7c75b; margin-top: 10px; font-size: 14px; }
+        .monitor-note { color: #a8bdcc; margin-top: 20px; font-size: 13px; }
 
         .monitor-btn {
             background: #00bcd4;
@@ -187,29 +102,146 @@
             cursor: pointer;
             margin-top: 15px;
         }
+        .monitor-btn:hover { background: #52e4f3; }
+        .monitor-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .monitor-btn:hover {
-            background: #52e4f3;
+        .notification-panel {
+            background: #102b40;
+            border: 1px solid #25445b;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 22px;
+        }
+        .notification-panel h3 {
+            color: #29c7e8;
+            margin-bottom: 10px;
+        }
+        .notification-panel p {
+            color: #a8bdcc;
+            line-height: 1.6;
+        }
+        #notificationStatus {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+        .notification-enabled { color: #24d69a !important; }
+        .notification-error { color: #fb8585 !important; }
+
+        .telemetry-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin: 15px 0 20px;
+        }
+        .telemetry-select {
+            min-width: 240px;
+            max-width: 100%;
+            padding: 12px;
+            color: white;
+            background: #0c2234;
+            border: 1px solid #376078;
+            border-radius: 7px;
+        }
+        .telemetry-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .telemetry-stat {
+            background: #0c2234;
+            border: 1px solid #294459;
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .telemetry-stat small {
+            display: block;
+            color: #a8bdcc;
+            margin-bottom: 8px;
+        }
+        .telemetry-stat strong {
+            color: #29c7e8;
+            overflow-wrap: anywhere;
+        }
+        .telemetry-disclaimer {
+            color: #f7c75b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 16px;
+        }
+        .telemetry-status { color: #a8bdcc; margin: 10px 0; }
+
+        .quality-intro {
+            color: #a8bdcc;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 22px 0;
+        }
+        .quality-stat {
+            background: #0c2234;
+            border: 1px solid #294459;
+            border-radius: 10px;
+            padding: 18px;
+            min-width: 0;
+        }
+        .quality-stat small {
+            display: block;
+            color: #a8bdcc;
+            margin-bottom: 12px;
+        }
+        .quality-stat strong {
+            display: block;
+            font-size: 25px;
+            color: #29c7e8;
+            overflow-wrap: anywhere;
+        }
+        .quality-stat.duplicate strong { color: #f7c75b; }
+        .quality-stat.missing strong { color: #fb8585; }
+        .quality-stat.good strong { color: #24d69a; }
+        .quality-status {
+            color: #a8bdcc;
+            margin: 12px 0;
+            line-height: 1.6;
+        }
+        .quality-status.success { color: #24d69a; }
+        .quality-status.error { color: #fb8585; }
+        .quality-refresh { margin: 5px 0 20px; }
+        .quality-table { min-width: 1050px; }
+        .quality-table td, .quality-table th { white-space: nowrap; }
+        .quality-good {
+            color: #24d69a !important;
+            font-weight: bold;
+        }
+        .quality-warning {
+            color: #f7c75b !important;
+            font-weight: bold;
+        }
+        .quality-date { color: #d6e5ed; }
+
+        .quality-footnote {
+            color: #a8bdcc;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 18px;
         }
 
         @media(max-width: 900px) {
-            .monitor-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .monitor-grid { grid-template-columns: repeat(2, 1fr); }
+            .quality-grid { grid-template-columns: repeat(2, 1fr); }
         }
-
+        @media(max-width: 600px) {
+            .telemetry-summary { grid-template-columns: 1fr; }
+        }
         @media(max-width: 500px) {
-            .monitor-page {
-                padding: 25px 15px;
-            }
-
-            .monitor-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .monitor-header h1 {
-                font-size: 27px;
-            }
+            .monitor-page { padding: 25px 15px; }
+            .monitor-grid, .quality-grid { grid-template-columns: 1fr; }
+            .monitor-header h1 { font-size: 27px; }
         }
     </style>
 </head>
@@ -217,274 +249,655 @@
 <body>
 
 <header class="navbar">
-
     <div class="logo">🌊 FloodGuard <span>AI</span></div>
-
     <nav>
         <a href="/">Home</a>
         <a href="/dashboard">Dashboard</a>
         <a href="/monitoring">Monitoring</a>
     </nav>
-
     <a href="/dashboard" class="nav-btn">Dashboard ↗</a>
-
 </header>
 
 <main class="monitor-page">
 
-    <!-- HEADER -->
-
     <section class="monitor-header">
+        <a href="/dashboard" class="monitor-link">← Back to Dashboard</a>
 
-        <a href="/dashboard" class="monitor-link">
-            ← Back to Dashboard
-        </a>
-
-        <h1>Live Sensor Monitoring</h1>
+        <h1>Monitoring Dashboard</h1>
 
         <p>
-            Monitor environmental readings, water-level trends
-            and flood risk information.
+            Monitor virtual sensor readings and historical Bihar river telemetry.
         </p>
 
-        <div class="status" id="status">
-            ● Connecting to backend...
-        </div>
-
-        <div class="source-info" id="source">
-            Data Source: Loading...
-        </div>
+        <div class="status" id="status">● Connecting to backend...</div>
+        <div class="source-info" id="source">Data Source: Loading...</div>
 
         <button class="monitor-btn" onclick="generateVirtualReading()">
             ↻ Generate New Reading
         </button>
 
-    </section>
+        <div class="notification-panel">
+            <h3>🔔 HIGH Alert Notifications</h3>
+            <p>
+                Enable browser notifications to receive virtual HIGH demo
+                alerts on this device. Enable notifications separately
+                on each device and browser.
+            </p>
 
-    <!-- SENSOR CARDS -->
+            <button class="monitor-btn"
+                    id="enableNotificationsBtn"
+                    type="button"
+                    onclick="enablePushNotifications()">
+                Enable HIGH Notifications
+            </button>
+
+            <p id="notificationStatus">
+                Notifications are not enabled on this device.
+            </p>
+        </div>
+    </section>
 
     <section class="monitor-grid">
 
         <div class="monitor-card">
             <span>🌊</span>
-            <p>Water Level</p>
+            <p>Virtual Water Level</p>
             <h2 id="water">-- cm</h2>
         </div>
 
         <div class="monitor-card">
             <span>🌧️</span>
-            <p>Rainfall</p>
+            <p>Simulated Rainfall</p>
             <h2 id="rainfall">--</h2>
         </div>
 
         <div class="monitor-card">
             <span>🌡️</span>
-            <p>Temperature</p>
+            <p>Simulated Temperature</p>
             <h2 id="temperature">-- °C</h2>
         </div>
 
         <div class="monitor-card">
             <span>💧</span>
-            <p>Humidity</p>
+            <p>Simulated Humidity</p>
             <h2 id="humidity">-- %</h2>
         </div>
 
         <div class="monitor-card">
             <span>⚠️</span>
-            <p>Flood Risk</p>
+            <p>Virtual Demo Risk</p>
             <h2 id="risk" class="risk-badge risk-low-badge">LOW</h2>
         </div>
 
         <div class="monitor-card">
             <span>📊</span>
-            <p>Total Readings</p>
+            <p>Total Virtual Readings</p>
             <h2 id="totalReadings">0</h2>
         </div>
 
         <div class="monitor-card">
             <span>🚨</span>
-            <p>Total Alerts</p>
+            <p>Total Virtual Alerts</p>
             <h2 id="totalAlerts">0</h2>
         </div>
 
         <div class="monitor-card">
             <span>📡</span>
-            <p>Data Source Status</p>
+            <p>Simulator Status</p>
             <h2 id="sensorStatus">--</h2>
         </div>
 
     </section>
 
-    <!-- WATER LEVEL GRAPH -->
-
     <section class="chart-card">
-
-        <h2>📈 Water Level History</h2>
-
+        <h2>📈 Virtual Water-Level History</h2>
         <div class="chart-container">
             <canvas id="waterChart"></canvas>
         </div>
-
         <p id="recordInfo" class="history-count">
-            Loading historical readings...
+            Loading virtual readings...
         </p>
-
     </section>
 
-    <!-- ALERT HISTORY -->
+    <section class="telemetry-card">
 
-    <section class="history-card">
+        <h2>🇮🇳 Bihar River Telemetry — Historical Data</h2>
 
-        <h2>🚨 Flood Alert History</h2>
+        <p class="history-count">
+            Select a station to view recorded water-level observations
+            from the supplied Bihar Water Department dataset.
+        </p>
 
-        <p class="history-count" id="alertCount">
-            Loading alert records...
+        <div class="telemetry-controls">
+            <label for="stationSelect">Monitoring station:</label>
+
+            <select id="stationSelect" class="telemetry-select">
+                <option value="">Loading stations...</option>
+            </select>
+
+            <button class="monitor-btn" type="button"
+                    onclick="loadTelemetryHistory()">
+                Load Station Data
+            </button>
+        </div>
+
+        <p id="telemetryStatus" class="telemetry-status">
+            Loading Bihar station directory...
+        </p>
+
+        <div class="telemetry-summary">
+            <div class="telemetry-stat">
+                <small>Selected station / district</small>
+                <strong id="telemetryStation">--</strong>
+            </div>
+
+            <div class="telemetry-stat">
+                <small>Latest recorded water level</small>
+                <strong id="telemetryLatestLevel">--</strong>
+            </div>
+
+            <div class="telemetry-stat">
+                <small>Latest observation time</small>
+                <strong id="telemetryLatestTime">--</strong>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="telemetryChart"></canvas>
+        </div>
+
+        <p id="telemetryRecordInfo" class="history-count">
+            Select a station to load historical records.
         </p>
 
         <div class="table-wrapper">
-
             <table class="alert-table">
-
                 <thead>
                     <tr>
-                        <th>Date & Time</th>
+                        <th>Observation Time</th>
+                        <th>Station</th>
+                        <th>District</th>
+                        <th>Water Level (meter)</th>
+                    </tr>
+                </thead>
+                <tbody id="telemetryTableBody">
+                    <tr>
+                        <td colspan="4">Station data will appear here.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="telemetry-disclaimer">
+            Historical telemetry only — not a guaranteed live feed.
+            The supplied dataset does not provide station-specific danger
+            levels, and river-name fields are missing. These readings are
+            not classified as LOW, MEDIUM or HIGH and must not be treated
+            as official flood warnings.
+        </p>
+    </section>
+
+    <section class="quality-card">
+
+        <h2>🔍 Bihar Telemetry — Data Quality Dashboard</h2>
+
+        <p class="quality-intro">
+            Quality audit of the supplied Bihar historical telemetry CSV.
+            This report checks duplicate observations, missing values and
+            the latest recorded observation for every station.
+        </p>
+
+        <p id="qualityStatus" class="quality-status">
+            Loading data quality report...
+        </p>
+
+        <button class="monitor-btn quality-refresh"
+                type="button"
+                onclick="loadQualityReport()">
+            ↻ Refresh Quality Report
+        </button>
+
+        <div class="quality-grid">
+            <div class="quality-stat">
+                <small>Total Stations</small>
+                <strong id="qualityStations">--</strong>
+            </div>
+
+            <div class="quality-stat">
+                <small>Original Records</small>
+                <strong id="qualityOriginal">--</strong>
+            </div>
+
+            <div class="quality-stat good">
+                <small>Unique Observations</small>
+                <strong id="qualityUnique">--</strong>
+            </div>
+
+            <div class="quality-stat duplicate">
+                <small>Exact Duplicate Records</small>
+                <strong id="qualityDuplicates">--</strong>
+            </div>
+
+            <div class="quality-stat">
+                <small>Total Districts</small>
+                <strong id="qualityDistricts">--</strong>
+            </div>
+
+            <div class="quality-stat missing">
+                <small>Missing Water Levels</small>
+                <strong id="qualityMissingLevels">--</strong>
+            </div>
+
+            <div class="quality-stat good">
+                <small>Missing Timestamps</small>
+                <strong id="qualityMissingTimes">--</strong>
+            </div>
+
+            <div class="quality-stat good">
+                <small>Missing Station Names</small>
+                <strong id="qualityMissingStations">--</strong>
+            </div>
+        </div>
+
+        <h3 style="margin:25px 0 15px;">
+            📋 Station-wise Data Quality Report
+        </h3>
+
+        <div class="table-wrapper">
+            <table class="alert-table quality-table">
+                <thead>
+                    <tr>
+                        <th>District</th>
+                        <th>Station</th>
+                        <th>Original Records</th>
+                        <th>Unique Records</th>
+                        <th>Duplicates</th>
+                        <th>Missing Timestamps</th>
+                        <th>Missing Water Levels</th>
+                        <th>Latest Observation</th>
+                    </tr>
+                </thead>
+                <tbody id="qualityTableBody">
+                    <tr>
+                        <td colspan="8">Loading station quality data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="quality-footnote">
+            Duplicate rule: records with the same station, observation
+            timestamp and water-level value are counted as exact duplicates.
+            Different timestamps with the same water-level value are retained.
+            This report does not modify the original CSV or database.
+            Data quality is not the same as flood-risk assessment.
+        </p>
+    </section>
+
+    <section class="history-card">
+        <h2>🚨 Virtual Flood Alert History</h2>
+
+        <p class="history-count" id="alertCount">
+            Loading virtual alert records...
+        </p>
+
+        <div class="table-wrapper">
+            <table class="alert-table">
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
                         <th>Water Level</th>
                         <th>Risk Level</th>
                         <th>Alert Message</th>
                     </tr>
                 </thead>
-
                 <tbody id="alertTableBody">
-
                     <tr>
                         <td colspan="4">Loading alerts...</td>
                     </tr>
-
                 </tbody>
-
             </table>
-
         </div>
-
     </section>
 
     <p class="monitor-note">
-        Demo simulation only. Physical IoT sensors are not connected.
-        Risk levels are prototype calculations and not official flood warnings.
+        The virtual simulator is for demonstration only.
+        Physical IoT sensors are not connected.
+        Historical telemetry and simulated readings are displayed separately.
+        Prototype risk calculations are not official flood warnings.
     </p>
 
 </main>
 
 <script>
 
-// CHART INITIALIZATION
+// ===================================
+// NUMBER FORMAT
+// ===================================
 
-const chartContext = document.getElementById("waterChart");
+function formatNumber(value) {
+    return Number(value || 0).toLocaleString("en-IN");
+}
 
-const waterChart = new Chart(chartContext, {
 
-    type: "line",
+// ===================================
+// PUSH NOTIFICATION SETUP
+// ===================================
 
-    data: {
-        labels: [],
+function setNotificationStatus(message, type = "") {
+    const element = document.getElementById("notificationStatus");
+    element.textContent = message;
+    element.className = type;
+}
 
-        datasets: [{
-            label: "Water Level (cm)",
-            data: [],
-            borderColor: "#29c7e8",
-            backgroundColor: "rgba(41,199,232,0.15)",
-            fill: true,
-            tension: 0.35,
-            pointRadius: 4,
-            pointBackgroundColor: "#29c7e8"
-        }]
-    },
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
 
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
+    const rawData = window.atob(base64);
 
-        scales: {
+    return Uint8Array.from(
+        [...rawData].map(char => char.charCodeAt(0))
+    );
+}
 
-            y: {
-                beginAtZero: true,
-                max: 100,
-                ticks: {
-                    color: "#b4cbd8"
-                },
-                grid: {
-                    color: "#294459"
-                }
-            },
+async function enablePushNotifications() {
 
-            x: {
-                ticks: {
-                    color: "#b4cbd8"
-                },
-                grid: {
-                    color: "#294459"
-                }
-            }
-        },
+    const button = document.getElementById("enableNotificationsBtn");
 
-        plugins: {
-            legend: {
-                labels: {
-                    color: "#ffffff"
-                }
-            }
+    try {
+
+        if (!("serviceWorker" in navigator)) {
+            throw new Error("This browser does not support Service Workers.");
         }
+
+        if (!("PushManager" in window)) {
+            throw new Error("Push notifications are not supported by this browser.");
+        }
+
+        if (!("Notification" in window)) {
+            throw new Error("Browser notifications are not supported.");
+        }
+
+        button.disabled = true;
+        button.textContent = "Enabling...";
+
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            throw new Error("Notification permission was not granted.");
+        }
+
+        setNotificationStatus("Registering notification service...", "");
+
+        const registration = await navigator.serviceWorker.register(
+            "/service-worker.js"
+        );
+
+        await navigator.serviceWorker.ready;
+
+        const keyResponse = await fetch("/api/push/public-key");
+
+        if (!keyResponse.ok) {
+            throw new Error("Backend push notification setup is not ready yet.");
+        }
+
+        const keyData = await keyResponse.json();
+
+        if (!keyData.publicKey) {
+            throw new Error("Push notification public key is missing.");
+        }
+
+        let subscription = await registration.pushManager.getSubscription();
+
+        if (!subscription) {
+
+            subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(
+                    keyData.publicKey
+                )
+            });
+        }
+
+        const saveResponse = await fetch("/api/push/subscribe", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(subscription)
+        });
+
+        const saveData = await saveResponse.json();
+
+        if (!saveResponse.ok || !saveData.success) {
+            throw new Error(
+                saveData.error || "Unable to save notification subscription."
+            );
+        }
+
+        setNotificationStatus(
+            "✓ HIGH alert notifications enabled on this device.",
+            "notification-enabled"
+        );
+
+        button.textContent = "Notifications Enabled";
+
     }
+    catch (error) {
 
-});
+        console.error("Push notification setup:", error);
 
+        setNotificationStatus(
+            "Setup incomplete: " + error.message,
+            "notification-error"
+        );
 
-// UPDATE RISK DISPLAY
-
-function updateRiskDisplay(riskValue) {
-
-    const riskElement = document.getElementById("risk");
-
-    const risk = (riskValue || "LOW").toUpperCase();
-
-    riskElement.textContent = risk;
-
-    riskElement.className = "risk-badge";
-
-    if (risk === "HIGH") {
-
-        riskElement.classList.add("risk-high-badge");
-
-    }
-
-    else if (risk === "MEDIUM") {
-
-        riskElement.classList.add("risk-medium-badge");
-
-    }
-
-    else {
-
-        riskElement.classList.add("risk-low-badge");
-
+        button.disabled = false;
+        button.textContent = "Enable HIGH Notifications";
     }
 }
 
 
-// DISPLAY ALERT HISTORY
+// ===================================
+// CHECK NOTIFICATION STATUS
+// ===================================
+
+async function checkNotificationStatus() {
+
+    if (!("serviceWorker" in navigator) ||
+        !("Notification" in window)) {
+        setNotificationStatus(
+            "This browser does not support notifications.",
+            "notification-error"
+        );
+        return;
+    }
+
+    if (Notification.permission === "denied") {
+        setNotificationStatus(
+            "Notifications are blocked in browser settings.",
+            "notification-error"
+        );
+        return;
+    }
+
+    try {
+
+        const registration = await navigator.serviceWorker.getRegistration(
+            "/"
+        );
+
+        if (registration) {
+
+            const subscription =
+                await registration.pushManager.getSubscription();
+
+            if (subscription && Notification.permission === "granted") {
+
+                setNotificationStatus(
+                    "✓ Notifications are enabled on this device.",
+                    "notification-enabled"
+                );
+
+                document.getElementById(
+                    "enableNotificationsBtn"
+                ).textContent = "Notifications Enabled";
+
+                return;
+            }
+        }
+
+        setNotificationStatus(
+            "Notifications are not enabled on this device."
+        );
+
+    }
+    catch (error) {
+        console.error("Notification status error:", error);
+    }
+}
+
+
+// ===================================
+// VIRTUAL WATER CHART
+// ===================================
+
+const waterChart = new Chart(
+    document.getElementById("waterChart"),
+    {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Virtual Water Level (cm)",
+                data: [],
+                borderColor: "#29c7e8",
+                backgroundColor: "rgba(41,199,232,0.15)",
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+                pointBackgroundColor: "#29c7e8"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { color: "#b4cbd8" },
+                    grid: { color: "#294459" }
+                },
+                x: {
+                    ticks: { color: "#b4cbd8" },
+                    grid: { color: "#294459" }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: { color: "#ffffff" }
+                }
+            }
+        }
+    }
+);
+
+
+// ===================================
+// BIHAR TELEMETRY CHART
+// ===================================
+
+const telemetryChart = new Chart(
+    document.getElementById("telemetryChart"),
+    {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Recorded Water Level (meter)",
+                data: [],
+                borderColor: "#f7c75b",
+                backgroundColor: "rgba(247,199,91,0.12)",
+                fill: true,
+                tension: 0.2,
+                pointRadius: 2,
+                pointBackgroundColor: "#f7c75b"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    ticks: { color: "#b4cbd8" },
+                    grid: { color: "#294459" },
+                    title: {
+                        display: true,
+                        text: "Water level (meter)",
+                        color: "#b4cbd8"
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: "#b4cbd8",
+                        maxTicksLimit: 10
+                    },
+                    grid: { color: "#294459" }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: { color: "#ffffff" }
+                }
+            }
+        }
+    }
+);
+
+
+// ===================================
+// VIRTUAL RISK DISPLAY
+// ===================================
+
+function updateRiskDisplay(riskValue) {
+
+    const riskElement = document.getElementById("risk");
+    const risk = (riskValue || "LOW").toUpperCase();
+
+    riskElement.textContent = risk;
+    riskElement.className = "risk-badge";
+
+    if (risk === "HIGH") {
+        riskElement.classList.add("risk-high-badge");
+    }
+    else if (risk === "MEDIUM") {
+        riskElement.classList.add("risk-medium-badge");
+    }
+    else {
+        riskElement.classList.add("risk-low-badge");
+    }
+}
+
+
+// ===================================
+// VIRTUAL ALERT HISTORY
+// ===================================
 
 function displayAlerts(alerts) {
 
     const tableBody = document.getElementById("alertTableBody");
 
     document.getElementById("alertCount").textContent =
-        "Total alerts recorded: " + alerts.length;
+        "Total virtual alerts recorded: " + formatNumber(alerts.length);
 
     if (!alerts.length) {
-
         tableBody.innerHTML =
             '<tr><td colspan="4">No alerts recorded yet.</td></tr>';
-
         return;
     }
 
@@ -495,18 +908,14 @@ function displayAlerts(alerts) {
         const row = document.createElement("tr");
 
         const dateCell = document.createElement("td");
-
         dateCell.textContent = alert.timestamp
             ? new Date(alert.timestamp).toLocaleString()
             : "--";
 
         const levelCell = document.createElement("td");
-
-        levelCell.textContent =
-            (alert.water_level ?? "--") + " cm";
+        levelCell.textContent = (alert.water_level ?? "--") + " cm";
 
         const riskCell = document.createElement("td");
-
         const badge = document.createElement("span");
 
         badge.classList.add("risk-badge");
@@ -524,11 +933,9 @@ function displayAlerts(alerts) {
         }
 
         badge.textContent = risk;
-
         riskCell.appendChild(badge);
 
         const messageCell = document.createElement("td");
-
         messageCell.textContent = alert.message || "--";
 
         row.appendChild(dateCell);
@@ -537,46 +944,39 @@ function displayAlerts(alerts) {
         row.appendChild(messageCell);
 
         tableBody.appendChild(row);
-
     });
-
 }
 
 
-// LOAD MONITORING DATA
+// ===================================
+// LOAD VIRTUAL MONITORING DATA
+// ===================================
 
 async function loadMonitoring() {
 
     try {
 
-        const [dataResponse, historyResponse, alertResponse] =
-            await Promise.all([
-
-                fetch("/api/data"),
-                fetch("/api/history"),
-                fetch("/api/alerts")
-
-            ]);
+        const [
+            dataResponse,
+            historyResponse,
+            alertResponse
+        ] = await Promise.all([
+            fetch("/api/data"),
+            fetch("/api/history"),
+            fetch("/api/alerts")
+        ]);
 
         if (!dataResponse.ok ||
             !historyResponse.ok ||
             !alertResponse.ok) {
-
             throw new Error("API request failed");
-
         }
 
         const data = await dataResponse.json();
-
         const history = await historyResponse.json();
-
         const alertData = await alertResponse.json();
 
-        // SUPPORT BOTH NESTED AND FLAT SENSOR DATA
-
         const sensor = data.sensor_data || data;
-
-        // SENSOR CARDS
 
         document.getElementById("water").textContent =
             (sensor.water_level ?? "--") + " cm";
@@ -590,47 +990,33 @@ async function loadMonitoring() {
         document.getElementById("humidity").textContent =
             (sensor.humidity ?? "--") + " %";
 
-
-        // USE BACKEND RISK, NOT WATER LEVEL ALONE
-
         updateRiskDisplay(data.risk || "LOW");
-
-
-        // CONNECTION STATUS
 
         document.getElementById("status").textContent =
             "● Backend Connected";
 
         document.getElementById("source").textContent =
-            "Data Source: " + (sensor.source || "Demo");
+            "Virtual Data Source: " + (sensor.source || "Demo");
 
         document.getElementById("sensorStatus").textContent =
             "VIRTUAL ONLINE";
-
-
-        // TOTAL COUNTS
 
         const records = history.records || [];
         const alerts = alertData.alerts || [];
 
         document.getElementById("totalReadings").textContent =
-            history.total_records ?? records.length;
+            formatNumber(history.total_records ?? records.length);
 
         document.getElementById("totalAlerts").textContent =
-            alertData.total_alerts ?? alerts.length;
-
-
-        // WATER LEVEL GRAPH
+            formatNumber(alertData.total_alerts ?? alerts.length);
 
         const latestRecords = records.slice(-30);
 
-        waterChart.data.labels = latestRecords.map(item => {
-
-            return item.timestamp
+        waterChart.data.labels = latestRecords.map(item =>
+            item.timestamp
                 ? new Date(item.timestamp).toLocaleTimeString()
-                : "--";
-
-        });
+                : "--"
+        );
 
         waterChart.data.datasets[0].data =
             latestRecords.map(item => item.water_level);
@@ -639,16 +1025,12 @@ async function loadMonitoring() {
 
         document.getElementById("recordInfo").textContent =
             "Showing latest " + latestRecords.length +
-            " readings | Total recorded: " +
-            (history.total_records ?? records.length);
-
-
-        // ALERT TABLE
+            " virtual readings | Total recorded: " +
+            formatNumber(history.total_records ?? records.length);
 
         displayAlerts(alerts);
 
     }
-
     catch (error) {
 
         document.getElementById("status").textContent =
@@ -658,17 +1040,319 @@ async function loadMonitoring() {
             "OFFLINE";
 
         console.error("Monitoring error:", error);
-
     }
-
 }
 
 
-// GENERATE VIRTUAL SENSOR READING
+// ===================================
+// LOAD BIHAR STATION DIRECTORY
+// ===================================
+
+async function loadTelemetryStations() {
+
+    const select = document.getElementById("stationSelect");
+    const status = document.getElementById("telemetryStatus");
+
+    try {
+
+        const response = await fetch("/api/telemetry/stations");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.error || "Station directory unavailable"
+            );
+        }
+
+        select.innerHTML = "";
+
+        result.stations.forEach(station => {
+
+            const option = document.createElement("option");
+            option.value = station.station;
+
+            option.textContent =
+                station.station + " — " +
+                station.district + " (" +
+                formatNumber(station.record_count) +
+                " original records)";
+
+            select.appendChild(option);
+        });
+
+        status.textContent =
+            "Loaded " + result.total_stations +
+            " stations across " +
+            result.total_districts +
+            " districts from the supplied CSV.";
+
+        if (result.stations.length > 0) {
+            await loadTelemetryHistory();
+        }
+
+    }
+    catch (error) {
+
+        status.textContent =
+            "Unable to load station list: " + error.message;
+
+        select.innerHTML =
+            '<option value="">Station list unavailable</option>';
+
+        console.error("Telemetry station error:", error);
+    }
+}
+
+
+// ===================================
+// LOAD SELECTED STATION HISTORY
+// ===================================
+
+async function loadTelemetryHistory() {
+
+    const select = document.getElementById("stationSelect");
+    const station = select.value;
+
+    if (!station) return;
+
+    const status = document.getElementById("telemetryStatus");
+    status.textContent = "Loading historical observations...";
+
+    try {
+
+        const response = await fetch(
+            "/api/telemetry/history?station=" +
+            encodeURIComponent(station) + "&limit=200"
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.error || "Unable to load station history"
+            );
+        }
+
+        const records = result.records || [];
+
+        const latest = records.length
+            ? records[records.length - 1]
+            : null;
+
+        document.getElementById("telemetryStation").textContent =
+            result.station + " — " + result.district;
+
+        document.getElementById("telemetryLatestLevel").textContent =
+            latest ? latest.water_level_m + " meter" : "--";
+
+        document.getElementById("telemetryLatestTime").textContent =
+            latest ? latest.observation_time : "--";
+
+        telemetryChart.data.labels =
+            records.map(item => item.observation_time);
+
+        telemetryChart.data.datasets[0].data =
+            records.map(item =>
+                item.water_level_m === ""
+                    ? null
+                    : Number(item.water_level_m)
+            );
+
+        telemetryChart.update();
+
+        document.getElementById("telemetryRecordInfo").textContent =
+            "Showing " + formatNumber(result.returned_records) +
+            " latest records out of " +
+            formatNumber(result.total_records) +
+            " available observations. Unit: meter.";
+
+        const tableBody =
+            document.getElementById("telemetryTableBody");
+
+        tableBody.innerHTML = "";
+
+        records.slice(-10).reverse().forEach(item => {
+
+            const row = document.createElement("tr");
+
+            [
+                item.observation_time,
+                item.station,
+                item.district,
+                item.water_level_m === ""
+                    ? "Missing"
+                    : item.water_level_m + " m"
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "--";
+                row.appendChild(cell);
+            });
+
+            tableBody.appendChild(row);
+        });
+
+        status.textContent =
+            "Historical data loaded. Latest observation in this station: " +
+            result.latest_observation;
+
+    }
+    catch (error) {
+
+        status.textContent =
+            "Unable to load station history: " + error.message;
+
+        console.error("Telemetry history error:", error);
+    }
+}
+
+
+// ===================================
+// ALL STATIONS DATA QUALITY REPORT
+// ===================================
+
+async function loadQualityReport() {
+
+    const status = document.getElementById("qualityStatus");
+    const tableBody = document.getElementById("qualityTableBody");
+    const button = document.querySelector(".quality-refresh");
+
+    status.className = "quality-status";
+    status.textContent = "Loading all-station data quality report...";
+
+    button.disabled = true;
+    button.textContent = "Checking...";
+
+    try {
+
+        const response = await fetch("/api/telemetry/quality");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.error || "Quality report unavailable"
+            );
+        }
+
+        document.getElementById("qualityStations").textContent =
+            formatNumber(result.total_stations);
+
+        document.getElementById("qualityOriginal").textContent =
+            formatNumber(result.total_original_records);
+
+        document.getElementById("qualityUnique").textContent =
+            formatNumber(result.total_unique_records);
+
+        document.getElementById("qualityDuplicates").textContent =
+            formatNumber(result.total_duplicate_records);
+
+        document.getElementById("qualityDistricts").textContent =
+            formatNumber(
+                new Set(result.stations.map(item => item.district)).size
+            );
+
+        document.getElementById("qualityMissingLevels").textContent =
+            formatNumber(result.total_missing_water_levels);
+
+        document.getElementById("qualityMissingTimes").textContent =
+            formatNumber(result.total_missing_timestamps);
+
+        document.getElementById("qualityMissingStations").textContent =
+            formatNumber(result.total_missing_station_rows);
+
+        tableBody.innerHTML = "";
+
+        result.stations.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                item.district || "--",
+                item.station || "--",
+                formatNumber(item.original_records),
+                formatNumber(item.unique_records),
+                formatNumber(item.duplicate_records),
+                formatNumber(item.missing_timestamps),
+                formatNumber(item.missing_water_levels),
+                item.latest_observation || "--"
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell = document.createElement("td");
+                cell.textContent = value;
+
+                if (index === 4 && item.duplicate_records > 0) {
+                    cell.classList.add("quality-warning");
+                }
+
+                if (
+                    (index === 5 && item.missing_timestamps === 0) ||
+                    (index === 6 && item.missing_water_levels === 0)
+                ) {
+                    cell.classList.add("quality-good");
+                }
+
+                if (index === 6 && item.missing_water_levels > 0) {
+                    cell.classList.add("quality-warning");
+                }
+
+                if (index === 7) {
+                    cell.classList.add("quality-date");
+                }
+
+                row.appendChild(cell);
+            });
+
+            tableBody.appendChild(row);
+        });
+
+        status.className = "quality-status success";
+
+        status.textContent =
+            "✓ Quality audit completed successfully. " +
+            formatNumber(result.total_stations) +
+            " stations checked across " +
+            formatNumber(
+                new Set(result.stations.map(item => item.district)).size
+            ) +
+            " districts. Original CSV data has not been modified.";
+
+    }
+    catch (error) {
+
+        status.className = "quality-status error";
+
+        status.textContent =
+            "Unable to load data quality report: " + error.message;
+
+        tableBody.innerHTML =
+            '<tr><td colspan="8">Quality report could not be loaded.</td></tr>';
+
+        console.error("Quality report error:", error);
+    }
+    finally {
+
+        button.disabled = false;
+        button.textContent = "↻ Refresh Quality Report";
+    }
+}
+
+
+// ===================================
+// MANUAL VIRTUAL SENSOR SIMULATOR
+// ===================================
 
 async function generateVirtualReading() {
 
+    const button = document.querySelector(
+        ".monitor-header > .monitor-btn"
+    );
+
     try {
+
+        button.disabled = true;
+        button.textContent = "Generating...";
 
         const response = await fetch("/api/simulate");
 
@@ -677,32 +1361,37 @@ async function generateVirtualReading() {
         }
 
         await response.json();
-
         await loadMonitoring();
 
     }
-
     catch (error) {
 
         document.getElementById("status").textContent =
             "● Virtual sensor connection failed";
 
         console.error("Simulation error:", error);
-
     }
+    finally {
 
+        button.disabled = false;
+        button.textContent = "↻ Generate New Reading";
+    }
 }
 
 
+// ===================================
 // START MONITORING
+// NO AUTOMATIC SIMULATOR
+// ===================================
 
 window.addEventListener("load", function() {
 
-    generateVirtualReading();
+    loadMonitoring();
+    loadTelemetryStations();
+    loadQualityReport();
+    checkNotificationStatus();
 
-    // New virtual reading every 5 seconds
-
-    setInterval(generateVirtualReading, 5000);
+    // Automatic virtual reading generation remains disabled.
 
 });
 
