@@ -1,4 +1,4 @@
-
+import time
 import os
 import sqlite3
 import random
@@ -328,11 +328,40 @@ def record_alert(level, risk):
 # WEATHER API
 # -------------------------------
 
+# Cache for successful API responses
+API_CACHE = {}
+
 def fetch_json(url):
-    req = Request(url, headers={"User-Agent": "FloodGuardAI/1.0"})
+
+    now = time.time()
+
+    # Weather cache: 10 minutes
+    # Geocoding cache: 24 hours
+    cache_duration = (
+        86400 if "geocoding-api.open-meteo.com" in url
+        else 600
+    )
+
+    cached = API_CACHE.get(url)
+
+    if cached and now - cached["time"] < cache_duration:
+        return cached["data"]
+
+    req = Request(
+        url,
+        headers={"User-Agent": "FloodGuardAI/1.0"}
+    )
 
     with urlopen(req, timeout=12) as response:
-        return json.loads(response.read().decode("utf-8"))
+        data = json.loads(response.read().decode("utf-8"))
+
+    API_CACHE[url] = {
+        "time": now,
+        "data": data
+    }
+
+    return data
+
 
 
 def get_city_coordinates(city):
