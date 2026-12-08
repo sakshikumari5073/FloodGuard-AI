@@ -330,6 +330,8 @@ def record_alert(level, risk):
 
 # Cache for successful API responses
 API_CACHE = {}
+# Store last successful weather data
+LAST_WEATHER_CACHE = {}
 
 def fetch_json(url):
 
@@ -408,7 +410,26 @@ def get_live_weather(latitude, longitude, timezone_name):
     })
 
     url = "https://api.open-meteo.com/v1/forecast?" + params
-    result = fetch_json(url)
+
+    used_cache = False
+
+    try:
+        result = fetch_json(url)
+
+        LAST_WEATHER_CACHE[(latitude, longitude)] = {
+            "time": time.time(),
+            "data": result
+        }
+
+    except (HTTPError, URLError, TimeoutError):
+        cached = LAST_WEATHER_CACHE.get((latitude, longitude))
+
+        if not cached or time.time() - cached["time"] > 86400:
+            raise
+
+        result = cached["data"]
+        used_cache = True
+
     current = result.get("current")
 
     if not current:
@@ -422,7 +443,8 @@ def get_live_weather(latitude, longitude, timezone_name):
         "weather_code": current.get("weather_code"),
         "wind_speed": current.get("wind_speed_10m"),
         "observation_time": current.get("time"),
-        "units": result.get("current_units", {})
+        "units": result.get("current_units", {}),
+        "is_cached": used_cache
     }
 
 
@@ -454,7 +476,11 @@ def live_weather():
 
         return jsonify({
             "success": True,
-            "source": "Open-Meteo Live Weather API",
+            "source": (
+                "Open-Meteo (cached data)"
+                if weather["is_cached"]
+                else "Open-Meteo Live Weather API"
+            ),
             "location": location,
             "weather": weather,
             "data_type": "Weather model data, not a physical sensor reading"
@@ -474,83 +500,6 @@ def live_weather():
         return jsonify({
             "success": False,
             "error": "Unable to retrieve weather data."
-        }), 500
-
-
-# -------------------------------
-# BIHAR HISTORICAL TELEMETRY
-# -------------------------------
-
-def read_station_summary():
-
-    if not os.path.exists(STATION_SUMMARY_CSV_PATH):
-        raise FileNotFoundError("bihar_station_summary.csv is missing.")
-
-    stations = []
-
-    with open(
-        STATION_SUMMARY_CSV_PATH,
-        "r",
-        newline="",
-        encoding="utf-8-sig"
-    ) as file:
-
-        reader = csv.DictReader(file)
-
-        for row in reader:
-            stations.append({
-                "district": row.get("district", ""),
-                "station": row.get("station", ""),
-                "latitude": row.get("latitude", ""),
-                "longitude": row.get("longitude", ""),
-                "latest_observation": row.get("latest_observation", ""),
-                "latest_water_level_m": row.get("latest_water_level_m", ""),
-                "river_name": row.get("river_name", ""),
-                "discharge_data_available": row.get("discharge_data_available", ""),
-                "record_count": int(float(row.get("record_count") or 0)),
-                "first_observation": row.get("first_observation", ""),
-                "days_behind_dataset_latest": round(
-                    float(row.get("days_behind_dataset_latest") or 0), 2
-                )
-            })
-
-    return sorted(
-        stations,
-        key=lambda item: (item["district"], item["station"])
-    )
-
-
-@app.route("/api/telemetry/stations")
-def telemetry_stations():
-
-    try:
-        stations = read_station_summary()
-
-        return jsonify({
-            "success": True,
-            "data_type": "Historical Bihar Water Department telemetry dataset",
-            "total_stations": len(stations),
-            "total_districts": len(set(item["district"] for item in stations)),
-            "stations": stations,
-            "note": (
-                "Historical observations from the supplied CSV. "
-                "These are not guaranteed to be live readings or official flood-risk levels."
-            )
-        })
-
-    except FileNotFoundError as error:
-        return jsonify({
-            "success": False,
-            "error": str(error),
-            "hint": "Place bihar_station_summary.csv in the main floodgauard project folder."
-        }), 503
-
-    except Exception:
-        app.logger.exception("Unable to read Bihar station summary")
-
-        return jsonify({
-            "success": False,
-            "error": "Unable to read Bihar station data."
         }), 500
 
 
