@@ -337,12 +337,12 @@ def fetch_json(url):
 
     now = time.time()
 
-    # Weather cache: 10 minutes
-    # Geocoding cache: 24 hours
-    cache_duration = (
-        86400 if "geocoding-api.open-meteo.com" in url
-        else 600
-    )
+   # Weather cache: 1 hour
+# Geocoding cache: 24 hours
+cache_duration = (
+    86400 if "geocoding-api.open-meteo.com" in url
+    else 3600
+)
 
     cached = API_CACHE.get(url)
 
