@@ -337,12 +337,16 @@ def fetch_json(url):
 
     now = time.time()
 
-   # Weather cache: 1 hour
-# Geocoding cache: 24 hours
-cache_duration = (
-    86400 if "geocoding-api.open-meteo.com" in url
-    else 3600
-)
+def fetch_json(url):
+
+    now = time.time()
+
+    # Weather cache: 1 hour
+    # Geocoding cache: 24 hours
+    cache_duration = (
+        86400 if "geocoding-api.open-meteo.com" in url
+        else 3600
+    )
 
     cached = API_CACHE.get(url)
 
@@ -364,16 +368,6 @@ cache_duration = (
 
     return data
 
-
-
-def get_city_coordinates(city):
-    params = urlencode({
-        "name": city,
-        "count": 1,
-        "language": "en",
-        "countryCode": "IN",
-        "format": "json"
-    })
 
     url = "https://geocoding-api.open-meteo.com/v1/search?" + params
     result = fetch_json(url)
