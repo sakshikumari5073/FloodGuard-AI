@@ -1,109 +1,44 @@
+# FloodGuard AI
 
-# 🌊 FloodGuard AI
-### Smart IoT Flood Monitoring and Early Warning System
+FloodGuard AI is a web-based flood monitoring prototype with a Node.js backend, virtual sensor simulator, telemetry views, and a SQLite database.
 
-FloodGuard AI is a web-based flood monitoring prototype designed to monitor water levels and display flood risk categories through an interactive dashboard.
+## Requirements
 
-## 🚀 Features
+- Node.js 22.13 or newer (uses the built-in `node:sqlite` module)
+- `npm` (included with Node.js)
 
-- Real-time updating virtual sensor simulation
-- Water level monitoring
-- LOW, MEDIUM and HIGH risk classification
-- Interactive monitoring dashboard
-- Water level history graph
-- Alert history
-- SQLite database integration
-- CSV data export
-- Responsive web interface
-
-## 🛠️ Technologies Used
-
-- Python
-- Flask
-- HTML
-- CSS
-- JavaScript
-- Chart.js
-- SQLite
-
-## 📁 Project Structure
-
-```text
-FloodGuard-AI/
-│
-├── backend/
-│   └── app.py
-│
-├── templates/
-│   ├── index.html
-│   ├── dashboard.html
-│   ├── monitoring.html
-│   ├── about.html
-│   ├── alerts.html
-│   └── safety.html
-│
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── script.js
-│
-├── .gitignore
-└── README.md
-```
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
+## Run locally
 
 ```bash
-git clone https://github.com/sakshikumari5073/FloodGuard-AI.git
+npm start
 ```
 
-### 2. Open the project folder
+Open [http://localhost:3000](http://localhost:3000). To use another port, set the `PORT` environment variable.
+
+The backend uses only Node.js built-ins for its core functionality. `npm install` optionally installs `web-push` to enable push delivery when VAPID keys are configured:
 
 ```bash
-cd FloodGuard-AI
+npm install
 ```
 
-### 3. Install dependencies
+Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and optionally `VAPID_SUBJECT` to configure Web Push. The private key can alternatively be placed at `backend/private_key.pem`.
 
-```bash
-pip install flask flask-cors
-```
+## Features
 
-### 4. Run the application
+- Virtual water-level, rainfall, temperature, and humidity readings
+- LOW, MEDIUM, and HIGH demo-risk classification
+- Dashboard, monitoring, history, alerts, and CSV export APIs
+- Bihar telemetry station directory, observation history, and data-quality report
+- Open-Meteo weather and geocoding integration
+- SQLite persistence in `floodguard.db`
+- Optional Web Push subscriptions and notifications
 
-```bash
-python backend/app.py
-```
+## Risk thresholds
 
-### 5. Open in browser
-
-```text
-http://127.0.0.1:5000/
-```
-
-## 📊 Risk Classification
-
-| Water Level | Risk |
+| Water level | Risk |
 |---|---|
 | 0–39 cm | LOW |
 | 40–69 cm | MEDIUM |
 | 70–100 cm | HIGH |
 
-## ⚠️ Important Note
-
-This project currently uses virtual IoT sensor simulation and rule-based risk classification. It is an educational prototype, not a validated flood forecasting or emergency warning system. Real sensors and official flood data are not yet integrated.
-
-## 👩‍💻 Developer
-
-**Sakshi Kumari**
-
-B.Tech Computer Science and Engineering
-
-Katihar Engineering College
-
-## 📄 License
-
-This project is currently shared for educational and demonstration purposes.
+This is an educational prototype using virtual sensor simulation and external weather-model data. It is not a validated flood forecasting or emergency warning system.

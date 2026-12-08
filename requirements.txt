@@ -1,4 +1,0 @@
-Flask
-flask-cors
-gunicorn
-pywebpush==2.5.0
